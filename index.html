@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <title>حل‌کننده معادله</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+</head>
+<body>
+  <h2>معادله را وارد کن:</h2>
+  <input id="equation" placeholder="مثلاً: x^2 - 5x + 6 = 0" style="width: 100%; font-size: 16px;" />
+  <button onclick="solve()">حل کن</button>
+  <p id="result"></p>
+
+  <script>
+    function solve() {
+      const input = document.getElementById("equation").value;
+      const resultEl = document.getElementById("result");
+      try {
+        const expr = input.replace(/\^/g, "**").split("=");
+        const left = expr[0], right = expr[1] || "0";
+        const f = math.compile((${left}) - (${right}));
+        let x = 0, root = null;
+        for (let i = -10; i <= 10; i++) {
+          const a = i, b = i + 1;
+          const fa = f.evaluate({x: a});
+          const fb = f.evaluate({x: b});
+          if (fa * fb < 0) {
+            for (let j = 0; j < 30; j++) {
+              x = (a + b) / 2;
+              const fx = f.evaluate({x});
+              if (Math.abs(fx) < 1e-6) break;
+              if (fa * fx < 0) b = x; else a = x;
+            }
+            root = x;
+            break;
+          }
+        }
+        resultEl.textContent = root !== null ? جواب تقریبی: x = ${root} : "ریشه‌ای پیدا نشد.";
+      } catch (e) {
+        resultEl.textContent = "ورودی نامعتبر است.";
+      }
+    }
+  </script>
+</body>
+</html>
